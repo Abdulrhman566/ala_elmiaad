@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "41791243748",
+    "project_id": "ala-elmiaad2",
+    "storage_bucket": "ala-elmiaad2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:41791243748:android:33e8d10212e613ace0f3f1",
+        "android_client_info": {
+          "package_name": "com.example.ala_emiaad2"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCM0O5FI97tajIf9l4kcs2x-WBeAMdxelA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
