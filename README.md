@@ -11,6 +11,7 @@
 ![Dart](https://img.shields.io/badge/Dart-3.13%2B-0175C2?logo=dart&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-FFCA28?logo=firebase&logoColor=black)
 ![State](https://img.shields.io/badge/State-Bloc%20%2F%20Cubit-6A1B9A)
+![Architecture](https://img.shields.io/badge/Architecture-Clean%20%2B%20Offline--first-455A64)
 ![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20Web-3DDC84?logo=android&logoColor=white)
 ![i18n](https://img.shields.io/badge/Languages-العربية%20%7C%20English-0D4F3C)
 
@@ -21,8 +22,8 @@
 ## المحتويات / Table of Contents
 
 - [نظرة عامة / Overview](#نظرة-عامة--overview)
-- [المميزات / Features](#المميزات--features)
 - [لقطات الشاشة / Screenshots](#لقطات-الشاشة--screenshots)
+- [المميزات / Features](#المميزات--features)
 - [التقنيات / Tech Stack](#التقنيات--tech-stack)
 - [المعمارية / Architecture](#المعمارية--architecture)
 - [إزاي التذكير بيتحسب / How reminders work](#إزاي-التذكير-بيتحسب--how-reminders-work)
@@ -42,6 +43,38 @@
 **Ala Elmiaad** ("On Time") is an offline-first Flutter app. You add vehicles, define maintenance plans by kilometers and/or months, and the app computes what's due and notifies you ahead of time.
 
 مشروع تخرج كورس Flutter، الطالب **عبدالرحمن أيمن**.
+
+### أبرز النقاط / Highlights
+
+| | |
+|---|---|
+| **Offline-first** | كل حاجة بتتحفظ محليًا الأول (Hive) وبتتزامن مع Firestore لما النت يرجع |
+| **Clean Architecture** | `presentation` / `domain` / `data` لكل feature، والـ domain من غير Flutter ولا Firebase |
+| **تذكير ذكي** | بالكيلومترات أو بالشهور، وأي واحد فيهم يكفي |
+| **مجاني بالكامل** | خريطة OpenStreetMap من غير API key ولا فيزا |
+| **ثنائي اللغة** | عربي RTL وإنجليزي LTR، والاختيار بيتحفظ في الحساب |
+
+---
+
+## لقطات الشاشة / Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screeenshots/01-login.jpeg" width="220" alt="Login"/><br/><sub>تسجيل الدخول</sub></td>
+    <td align="center"><img src="docs/screeenshots/انشاء حساب.jpeg" width="220" alt="Sign up"/><br/><sub>إنشاء حساب</sub></td>
+    <td align="center"><img src="docs/screeenshots/الرئيسية.jpeg" width="220" alt="Dashboard"/><br/><sub>الرئيسية</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screeenshots/الجراج.jpeg" width="220" alt="Garage"/><br/><sub>الجراج</sub></td>
+    <td align="center"><img src="docs/screeenshots/اضافة مركبة.jpeg" width="220" alt="Add vehicle"/><br/><sub>إضافة مركبة</sub></td>
+    <td align="center"><img src="docs/screeenshots/خطط الصيانة.jpeg" width="220" alt="Maintenance plans"/><br/><sub>خطط الصيانة</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screeenshots/التذكيرات.jpeg" width="220" alt="Reminders"/><br/><sub>التذكيرات</sub></td>
+    <td align="center"><img src="docs/screeenshots/السجل.jpeg
+    <td align="center"><img src="docs/screeenshots/map.jpeg" width="220" alt="Map"/><br/><sub>الخريطة</sub></td>
+  </tr>
+</table>
 
 ---
 
@@ -94,7 +127,8 @@
 <summary><b>الخريطة / Map</b></summary>
 
 - مراكز خدمة على **OpenStreetMap** عن طريق `flutter_map`، من غير API key ولا فيزا.
-- موقعك الحالي، ومسافة كل مركز عنك، وبحث بالاسم أو المنطقة، وتفاصيل في bottom sheet.
+- موقعك الحالي (نقطة زرقا) وزرار للرجوع له، ومسافة كل مركز عنك، والأقرب أولًا.
+- بحث بالاسم أو المنطقة، وفلتر عربية/موتوسيكل، وتفاصيل المركز في bottom sheet.
 - لو الموقع مقفول، الخريطة بتفضل شغالة والبحث اليدوي بيكفي.
 </details>
 
@@ -104,20 +138,6 @@
 - Material 3، خط Cairo، ووضع نهار/ليل بيتبع الجهاز.
 - عربي RTL وإنجليزي LTR، والتبديل من زرار اللغة، والاختيار بيتحفظ.
 </details>
-
----
-
-## لقطات الشاشة / Screenshots
-
-حط الصور في `docs/screenshots/` بنفس الأسماء دي. (لو الملف مش موجود، الصورة هتظهر مكسورة، فشيل الصف بتاعها.)
-
-| | | |
-|:---:|:---:|:---:|
-| <img src="docs/screeenshots/01-login.jpeg" width="200"/><br/>تسجيل الدخول | <img src="docs/screenshots/02-signup.png" width="200"/><br/>إنشاء حساب | <img src="docs/screenshots/03-dashboard.png" width="200"/><br/>الرئيسية |
-| <img src="docs/screenshots/04-garage.png" width="200"/><br/>الجراج | <img src="docs/screenshots/05-vehicle-form.png" width="200"/><br/>إضافة مركبة | <img src="docs/screenshots/06-plans.png" width="200"/><br/>خطط الصيانة |
-| <img src="docs/screenshots/07-plan-form.png" width="200"/><br/>خطة جديدة | <img src="docs/screenshots/08-log-maintenance.png" width="200"/><br/>تسجيل صيانة | <img src="docs/screenshots/09-reminders.png" width="200"/><br/>التذكيرات |
-| <img src="docs/screenshots/10-history.png" width="200"/><br/>السجل | <img src="docs/screenshots/11-map.png" width="200"/><br/>الخريطة | <img src="docs/screenshots/12-notification.png" width="200"/><br/>الإشعار |
-| <img src="docs/screenshots/13-dark.png" width="200"/><br/>الوضع الليلي | <img src="docs/screenshots/14-english.png" width="200"/><br/>English (LTR) | |
 
 ---
 
@@ -189,14 +209,17 @@ lib/
 ## إزاي التذكير بيتحسب / How reminders work
 
 ```text
-due date   = lastServiceDate + intervalMonths
-due km     = lastServiceOdometer + intervalKm
+due date = lastServiceDate     + intervalMonths
+due km   = lastServiceOdometer + intervalKm
 ```
 
-- التذكير **متأخر** لو أي واحد من الاتنين عدّى.
-- **قريب** لو دخلت في نافذة التنبيه اللي اخترتها (أيام أو كم).
-- **سليم** غير كده.
-- تحديث العداد أو تسجيل صيانة بيعيد الحساب فورًا ويحدّث الإشعارات.
+| الحالة / Status | الشرط / Condition |
+|---|---|
+| 🔴 **متأخر / Overdue** | أي واحد من الاتنين (التاريخ أو الكيلومترات) عدّى |
+| 🟠 **قريب / Soon** | دخلت في نافذة التنبيه اللي اخترتها (أيام أو كم) |
+| 🟢 **سليم / OK** | غير كده |
+
+تحديث العداد أو تسجيل صيانة بيعيد الحساب فورًا ويحدّث الإشعارات.
 
 ---
 
@@ -206,6 +229,7 @@ due km     = lastServiceOdometer + intervalKm
 
 - Flutter **3.47+** (`flutter doctor` لازم يطلع سليم)
 - Android Studio أو VS Code
+- Android SDK Platform **37** (`platforms/android-37.0`)
 - حساب Firebase (لو هتستخدم مشروعك الخاص)
 
 ### 1. كلّون المشروع
@@ -244,6 +268,8 @@ flutterfire configure
 2. أنشئ **Firestore Database**.
 3. انشر القواعد من ملف `firestore.rules`.
 
+> الـ `applicationId` في `android/app/build.gradle.kts` لازم يطابق `package_name` جوه `google-services.json`.
+
 ### 4. شغّل
 
 ```bash
@@ -253,7 +279,7 @@ flutter run -d chrome       # على الويب (من غير إشعارات)
 
 ### إعدادات أندرويد / Android setup
 
-في `android/app/src/main/AndroidManifest.xml`:
+في `android/app/src/main/AndroidManifest.xml`، **جوه `<manifest>` وقبل `<application>`**:
 
 ```xml
 <uses-permission android:name="android.permission.INTERNET"/>
@@ -276,6 +302,7 @@ android {
     defaultConfig { minSdk = 23 }
 }
 
+// برّه كتلة android { }
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
@@ -304,6 +331,9 @@ flutter build apk --release --split-per-abi
 
 ## حل المشاكل الشائعة / Troubleshooting
 
+<details>
+<summary><b>أخطاء الكود والتوليد / Code & generation</b></summary>
+
 | المشكلة / Problem | الحل / Fix |
 |---|---|
 | `Target of URI doesn't exist: package:flutter/material.dart` | المشروع مش Flutter project أو `flutter pub get` ما اتعملش |
@@ -311,12 +341,21 @@ flutter build apk --release --split-per-abi
 | `Attempted to generate localizations code without having the flutter: generate flag turned on` | ضيف `generate: true` تحت `flutter:` في `pubspec.yaml` |
 | `injection.config.dart` مش موجود | `dart run build_runner build` |
 | `Classes can only extend other classes` | ملف ناقص أو import غلط (مثلًا `MapTypeAdapter` أو `VehicleEntity`). تأكد إن كل الملفات موجودة |
+| شاشة حمرا `Cannot read properties` على Chrome | شغّل على أندرويد، لأن التطبيق مبني للموبايل أساسًا |
+</details>
+
+<details>
+<summary><b>أخطاء البناء / Build</b></summary>
+
+| المشكلة / Problem | الحل / Fix |
+|---|---|
 | `Could not close incremental caches` / `different roots` (ويندوز) | انقل المشروع لنفس درايف Pub Cache، أو ضيف `kotlin.incremental=false` في `android/gradle.properties` |
-| `compiles against Android SDK 37` | `compileSdk = 37` في `build.gradle.kts` |
+| `compiles against Android SDK 37` | `compileSdk = 37` في `android/app/build.gradle.kts`، وثبّت API 37 من SDK Manager |
 | `requires core library desugaring to be enabled` | فعّل `isCoreLibraryDesugaringEnabled` وضيف `coreLibraryDesugaring(...)` |
-| الخريطة فاضية/رمادية | محتاجة نت و `INTERNET` permission في الـ manifest (خصوصًا الـ release) |
-| شاشة حمرا `Cannot read properties` على Chrome | جرّب أندرويد، أو اتأكد إن مفيش حاجة بتستخدم plugin مش بيدعم الويب |
-| التطبيق بيقفل عند التشغيل بعد `flutterfire configure` | تأكد إن `firebase_options.dart` فيه قيم حقيقية مش `REPLACE_ME` |
+| `No matching client found for package name` | `applicationId` لازم يطابق `package_name` في `google-services.json`، أو أعد `flutterfire configure` |
+| الخريطة فاضية/رمادية في الـ release | تأكد من صلاحية `INTERNET` في `AndroidManifest.xml` الأساسي |
+| التطبيق بيقفل عند التشغيل | تأكد إن `firebase_options.dart` فيه قيم حقيقية مش `REPLACE_ME` |
+</details>
 
 ---
 
@@ -332,8 +371,8 @@ flutter build apk --release --split-per-abi
 
 ## خطط مستقبلية / Roadmap
 
+- [x] خريطة بنقطة موقع المستخدم وترتيب المراكز بالمسافة
 - [ ] مراكز خدمة حقيقية من Firestore مع إضافة وتقييم
-- [ ] نقطة موقع المستخدم + إعادة تمركز تلقائي على الخريطة
 - [ ] تصدير سجل الصيانة PDF / CSV
 - [ ] صور فواتير الصيانة
 - [ ] تذكيرات بالتأمين والرخصة والفحص الدوري
