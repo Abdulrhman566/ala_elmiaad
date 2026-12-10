@@ -44,8 +44,9 @@ class DashboardPage extends StatelessWidget {
       );
     }
 
-    final entries =
-        maintenance.entries.where((e) => e.vehicleId == vehicle.id).toList();
+    final entries = maintenance.entries
+        .where((e) => e.vehicleId == vehicle.id)
+        .toList();
     final latest = MaintenanceStats.latest(entries);
     final monthCost = MaintenanceStats.totalForMonth(entries, DateTime.now());
     final upcoming = reminders
@@ -57,7 +58,12 @@ class DashboardPage extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: () async => context.read<RemindersCubit>().refresh(),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 96),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          96,
+        ),
         children: [
           const VehicleSwitcher(),
           const SizedBox(height: AppSpacing.md),
@@ -66,7 +72,9 @@ class DashboardPage extends StatelessWidget {
               for (final s in ReminderStatus.values.reversed)
                 Expanded(
                   child: Card(
-                    margin: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+                    margin: const EdgeInsetsDirectional.only(
+                      end: AppSpacing.sm,
+                    ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         vertical: AppSpacing.md,
@@ -80,7 +88,10 @@ class DashboardPage extends StatelessWidget {
                             fmt.number(reminders.count(vehicle.id, s)),
                             style: theme.textTheme.headlineSmall,
                           ),
-                          Text(s.label(context), style: theme.textTheme.bodySmall),
+                          Text(
+                            s.label(context),
+                            style: theme.textTheme.bodySmall,
+                          ),
                         ],
                       ),
                     ),
@@ -89,33 +100,86 @@ class DashboardPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: Card(
-                  margin: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-                  child: ListTile(
-                    title: Text(l10n.currentOdometer),
-                    subtitle: Text(fmt.km(vehicle.odometerKm),
-                        style: theme.textTheme.titleMedium),
-                    trailing: IconButton(
-                      tooltip: l10n.updateOdometer,
-                      icon: const Icon(Icons.edit_rounded),
-                      onPressed: () => showOdometerDialog(context, vehicle),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Card(
+                    margin: const EdgeInsetsDirectional.only(
+                      end: AppSpacing.sm,
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => showOdometerDialog(context, vehicle),
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    l10n.currentOdometer,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.edit_rounded,
+                                  size: 16,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                fmt.km(vehicle.odometerKm),
+                                style: theme.textTheme.titleMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: Card(
-                  child: ListTile(
-                    title: Text(l10n.thisMonthCost),
-                    subtitle: Text(fmt.money(monthCost),
-                        style: theme.textTheme.titleMedium),
+                Expanded(
+                  child: Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            l10n.thisMonthCost,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              fmt.money(monthCost),
+                              style: theme.textTheme.titleMedium,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(l10n.upcomingMaintenance, style: theme.textTheme.titleMedium),
@@ -150,13 +214,15 @@ class DashboardPage extends StatelessWidget {
                 ? ListTile(
                     leading: const Icon(Icons.build_circle_outlined),
                     title: Text(l10n.noHistoryTitle),
-                    onTap: () => Navigator.of(context).pushNamed(Routes.logMaintenance),
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(Routes.logMaintenance),
                   )
                 : ListTile(
                     leading: CircleAvatar(child: Icon(latest.category.icon)),
                     title: Text(latest.category.label(l10n)),
-                    subtitle:
-                        Text('${fmt.date(latest.date)} · ${fmt.km(latest.odometerKm)}'),
+                    subtitle: Text(
+                      '${fmt.date(latest.date)} · ${fmt.km(latest.odometerKm)}',
+                    ),
                     trailing: Text(fmt.money(latest.cost)),
                   ),
           ),
@@ -165,7 +231,8 @@ class DashboardPage extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => Navigator.of(context).pushNamed(Routes.plans),
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed(Routes.plans),
                   icon: const Icon(Icons.event_repeat_rounded),
                   label: Text(l10n.maintenancePlans),
                 ),
@@ -173,10 +240,8 @@ class DashboardPage extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => Navigator.of(context).pushNamed(
-                    Routes.vehicleDetails,
-                    arguments: vehicle.id,
-                  ),
+                  onPressed: () => Navigator.of(context)
+                      .pushNamed(Routes.vehicleDetails, arguments: vehicle.id),
                   icon: const Icon(Icons.info_outline_rounded),
                   label: Text(l10n.vehicleDetails),
                 ),
