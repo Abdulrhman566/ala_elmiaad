@@ -113,7 +113,7 @@
 
 | | | |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/01-login.png" width="200"/><br/>تسجيل الدخول | <img src="docs/screenshots/02-signup.png" width="200"/><br/>إنشاء حساب | <img src="docs/screenshots/03-dashboard.png" width="200"/><br/>الرئيسية |
+| <img src="docs/screeenshots/01-login.jpeg" width="200"/><br/>تسجيل الدخول | <img src="docs/screenshots/02-signup.png" width="200"/><br/>إنشاء حساب | <img src="docs/screenshots/03-dashboard.png" width="200"/><br/>الرئيسية |
 | <img src="docs/screenshots/04-garage.png" width="200"/><br/>الجراج | <img src="docs/screenshots/05-vehicle-form.png" width="200"/><br/>إضافة مركبة | <img src="docs/screenshots/06-plans.png" width="200"/><br/>خطط الصيانة |
 | <img src="docs/screenshots/07-plan-form.png" width="200"/><br/>خطة جديدة | <img src="docs/screenshots/08-log-maintenance.png" width="200"/><br/>تسجيل صيانة | <img src="docs/screenshots/09-reminders.png" width="200"/><br/>التذكيرات |
 | <img src="docs/screenshots/10-history.png" width="200"/><br/>السجل | <img src="docs/screenshots/11-map.png" width="200"/><br/>الخريطة | <img src="docs/screenshots/12-notification.png" width="200"/><br/>الإشعار |
