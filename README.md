@@ -136,8 +136,6 @@
 | i18n | `intl`, `flutter_localizations` (gen-l10n, ARB) |
 | UI | Material 3, `google_fonts` (Cairo) |
 
-> **ملاحظة:** `google_maps_flutter` و `material_ui` ممكن يكونوا لسه في `pubspec.yaml` لكن الكود مبقاش محتاجهم (الخريطة كلها على `flutter_map`، وودجتس Material جاية من Flutter نفسه). لو مش مستخدمين عندك، شيلهم بـ `flutter pub remove google_maps_flutter material_ui`.
-
 ---
 
 ## المعمارية / Architecture
