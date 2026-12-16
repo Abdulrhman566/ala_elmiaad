@@ -17,4 +17,6 @@ Future<void> main() async {
   configureDependencies();
   await getIt<ReminderNotifier>().init();
   runApp(const App());
+
 }
+

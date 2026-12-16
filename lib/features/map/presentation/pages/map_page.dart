@@ -11,11 +11,6 @@ import '../../../vehicles/domain/entities/vehicle_entity.dart';
 import '../../domain/entities/service_center_entity.dart';
 import '../cubit/map_cubit.dart';
 
-/// تاب الخريطة: دبابيس مراكز الصيانة على OpenStreetMap، Bottom sheet بالتفاصيل،
-/// وبحث يدوي لو إذن الموقع مرفوض.
-///
-/// الخريطة هنا مجانية بالكامل: تايلز OpenStreetMap، من غير مفتاح API ومن غير
-/// حساب فواتير (بدل Google Maps اللي محتاج تفعيل ودفع).
 class MapPage extends StatefulWidget {
   const MapPage({super.key});
 
@@ -23,24 +18,54 @@ class MapPage extends StatefulWidget {
   State<MapPage> createState() => _MapPageState();
 }
 
-class _MapPageState extends State<MapPage> {
+class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
   static const LatLng _cairo = LatLng(30.0444, 31.2357);
   static const double _focusZoom = 14;
+  static const double _meZoom = 15;
 
   final MapController _map = MapController();
   final TextEditingController _search = TextEditingController();
+  bool _centeredOnMe = false;
 
   @override
   void initState() {
     super.initState();
-    context.read<MapCubit>().requestLocation();
+    WidgetsBinding.instance.addObserver(this);
+    // الطلب بيتبعت بعد أول frame: لو بعتناه أثناء البناء، أول emit بيوصل
+    // والـ widget لسه بيتبني.
+    final cubit = context.read<MapCubit>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) cubit.requestLocation();
+    });
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _search.dispose();
     _map.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !mounted) return;
+    // رجع من ديالوج الإذن أو من إعدادات النظام: بنعيد الفحص. لو الإذن بقى
+    // مفتوح، الكارت بيختفي والموقع بيتقرأ من غير ما يدوس أي زرار.
+    context.read<MapCubit>().refreshAccess();
+  }
+
+  void _centerOnMe(MapState state) {
+    if (!state.hasPosition) return;
+    final target = LatLng(state.userLat!, state.userLng!);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        _map.move(target, _meZoom);
+      } catch (_) {
+        // الخريطة لسه ما اتبنتش؛ الزرار تحت بيوصل لنفس المكان.
+      }
+    });
   }
 
   void _focus(ServiceCenterEntity c) {
@@ -51,7 +76,7 @@ class _MapPageState extends State<MapPage> {
 
   void _goToMe(MapState state) {
     if (!state.hasPosition) return;
-    _map.move(LatLng(state.userLat!, state.userLng!), _focusZoom);
+    _map.move(LatLng(state.userLat!, state.userLng!), _meZoom);
   }
 
   void _showSheet(ServiceCenterEntity c) {
@@ -63,7 +88,11 @@ class _MapPageState extends State<MapPage> {
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.lg,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,7 +101,11 @@ class _MapPageState extends State<MapPage> {
               const SizedBox(height: AppSpacing.sm),
               _InfoRow(icon: Icons.place_rounded, text: c.address),
               if (c.phone != null)
-                _InfoRow(icon: Icons.phone_rounded, text: c.phone!, selectable: true),
+                _InfoRow(
+                  icon: Icons.phone_rounded,
+                  text: c.phone!,
+                  selectable: true,
+                ),
               if (distance != null)
                 _InfoRow(
                   icon: Icons.near_me_rounded,
@@ -84,7 +117,10 @@ class _MapPageState extends State<MapPage> {
                 children: [
                   if (c.supportsCars)
                     Chip(
-                      avatar: const Icon(Icons.directions_car_rounded, size: 18),
+                      avatar: const Icon(
+                        Icons.directions_car_rounded,
+                        size: 18,
+                      ),
                       label: Text(l10n.vehicleCar),
                     ),
                   if (c.supportsMotorcycles)
@@ -104,7 +140,13 @@ class _MapPageState extends State<MapPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocBuilder<MapCubit, MapState>(
+    return BlocConsumer<MapCubit, MapState>(
+      // أول ما أول قراءة موقع توصل، نقرّب الخريطة عليها مرة واحدة.
+      listenWhen: (previous, current) => !_centeredOnMe && current.hasPosition,
+      listener: (context, state) {
+        _centeredOnMe = true;
+        _centerOnMe(state);
+      },
       builder: (context, state) {
         if (state.status == DataStatus.loading) return const LoadingView();
         if (state.status == DataStatus.failure) {
@@ -112,14 +154,18 @@ class _MapPageState extends State<MapPage> {
         }
         final cubit = context.read<MapCubit>();
         final visible = state.visible;
-        final granted = state.access == LocationAccess.granted;
         final theme = Theme.of(context);
+        final notice = _locationNotice(context, state);
 
         return Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.md,
+                0,
+              ),
               child: TextField(
                 controller: _search,
                 onChanged: cubit.setQuery,
@@ -150,7 +196,8 @@ class _MapPageState extends State<MapPage> {
                     avatar: const Icon(Icons.directions_car_rounded, size: 18),
                     label: Text(l10n.vehicleCar),
                     selected: state.type == VehicleType.car,
-                    onSelected: (v) => cubit.setType(v ? VehicleType.car : null),
+                    onSelected: (v) =>
+                        cubit.setType(v ? VehicleType.car : null),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   FilterChip(
@@ -163,7 +210,8 @@ class _MapPageState extends State<MapPage> {
                 ],
               ),
             ),
-            if (!granted) _PermissionCard(state: state),
+            if (state.checking) const LinearProgressIndicator(minHeight: 2),
+            if (notice != null) notice,
             Expanded(
               child: Stack(
                 children: [
@@ -177,8 +225,9 @@ class _MapPageState extends State<MapPage> {
                     ),
                     children: [
                       TileLayer(
-                        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                        userAgentPackageName: 'com.example.ala_elmiaad',
+                        urlTemplate:
+                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        userAgentPackageName: 'com.example.ala_emiaad2',
                         maxZoom: 19,
                       ),
                       MarkerLayer(
@@ -199,7 +248,9 @@ class _MapPageState extends State<MapPage> {
                                 ),
                               ),
                             ),
-                          if (granted && state.hasPosition)
+                          // علامة موقعك بتظهر بمجرد ما تيجي قراءة موقع،
+                          // مش مربوطة بحالة الإذن.
+                          if (state.hasPosition)
                             Marker(
                               point: LatLng(state.userLat!, state.userLng!),
                               width: 24,
@@ -208,7 +259,10 @@ class _MapPageState extends State<MapPage> {
                                 decoration: BoxDecoration(
                                   color: theme.colorScheme.primary,
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white, width: 3),
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 3,
+                                  ),
                                 ),
                               ),
                             ),
@@ -221,11 +275,16 @@ class _MapPageState extends State<MapPage> {
                     bottom: 2,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.surface.withValues(alpha: 0.75),
+                        color: theme.colorScheme.surface.withValues(
+                          alpha: 0.75,
+                        ),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         child: Text(
                           '© OpenStreetMap',
                           style: theme.textTheme.labelSmall,
@@ -233,7 +292,7 @@ class _MapPageState extends State<MapPage> {
                       ),
                     ),
                   ),
-                  if (granted && state.hasPosition)
+                  if (state.hasPosition)
                     Positioned(
                       left: AppSpacing.md,
                       bottom: AppSpacing.md,
@@ -254,7 +313,8 @@ class _MapPageState extends State<MapPage> {
                       padding: const EdgeInsets.all(AppSpacing.sm),
                       scrollDirection: Axis.horizontal,
                       itemCount: visible.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(width: AppSpacing.sm),
                       itemBuilder: (context, i) {
                         final c = visible[i];
                         final d = state.distanceTo(c);
@@ -263,24 +323,34 @@ class _MapPageState extends State<MapPage> {
                           child: Card(
                             margin: EdgeInsets.zero,
                             child: InkWell(
-                              borderRadius: BorderRadius.circular(AppSpacing.radius),
+                              borderRadius: BorderRadius.circular(
+                                AppSpacing.radius,
+                              ),
                               onTap: () => _focus(c),
                               child: Padding(
                                 padding: const EdgeInsets.all(AppSpacing.sm),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(c.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.titleSmall),
-                                    Text(c.address,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.bodySmall),
+                                    Text(
+                                      c.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.titleSmall,
+                                    ),
+                                    Text(
+                                      c.address,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodySmall,
+                                    ),
                                     if (d != null)
-                                      Text(l10n.distanceKm((d / 1000).toStringAsFixed(1)),
-                                          style: theme.textTheme.labelSmall),
+                                      Text(
+                                        l10n.distanceKm(
+                                          (d / 1000).toStringAsFixed(1),
+                                        ),
+                                        style: theme.textTheme.labelSmall,
+                                      ),
                                   ],
                                 ),
                               ),
@@ -295,10 +365,71 @@ class _MapPageState extends State<MapPage> {
       },
     );
   }
+
+  /// كارت الإشعار: بيظهر بس لما الحالة تتحسم.
+  ///
+  /// [LocationAccess.unknown] معناها لسه بنسأل أو بنجيب أول قراءة، فمفيش رسالة
+  /// رفض — الرسالة اللي بتظهر قبل السؤال هي اللي كانت بتفضل على الشاشة.
+  Widget? _locationNotice(BuildContext context, MapState state) {
+    final l10n = context.l10n;
+    final cubit = context.read<MapCubit>();
+
+    if (state.access == LocationAccess.granted) {
+      if (!state.positionFailed) return null;
+      return _LocationCard(
+        icon: Icons.my_location_rounded,
+        message: _MapTexts.positionFailed(
+          Localizations.localeOf(context).languageCode == 'ar',
+        ),
+        actionLabel: l10n.retry,
+        busy: state.checking,
+        onPressed: cubit.retryLocation,
+      );
+    }
+    if (state.access == LocationAccess.deniedForever) {
+      return _LocationCard(
+        icon: Icons.location_off_rounded,
+        message: l10n.locationDeniedForever,
+        actionLabel: l10n.openSettings,
+        onPressed: cubit.openAppSettings,
+      );
+    }
+    if (state.access == LocationAccess.serviceDisabled) {
+      return _LocationCard(
+        icon: Icons.location_off_rounded,
+        message: l10n.locationServiceOff,
+        actionLabel: l10n.openSettings,
+        onPressed: cubit.openLocationSettings,
+      );
+    }
+    if (state.access == LocationAccess.denied) {
+      return _LocationCard(
+        icon: Icons.location_off_rounded,
+        message: l10n.locationDenied,
+        actionLabel: l10n.allowLocation,
+        busy: state.checking,
+        onPressed: cubit.requestLocation,
+      );
+    }
+    return null;
+  }
+}
+
+/// نصين مش موجودين في ملفات الترجمة، مكتوبين هنا عشان الملف يشتغل لوحده من
+/// غير ما تلمس arb. لو عايز تحطهم في الترجمة: ضيف المفتاحين في app_ar.arb
+/// و app_en.arb وشغّل flutter gen-l10n، وبعدها استبدل السطور دي بـ l10n.
+abstract final class _MapTexts {
+  static String positionFailed(bool arabic) => arabic
+      ? 'الإذن مأخوذ، بس لسه مفيش قراءة لموقعك. اتأكد إن الـ GPS شغال، وجرّب تقف في مكان مكشوف، وبعدها اضغط إعادة المحاولة.'
+      : 'Permission is granted, but there is no position reading yet. Check that GPS is on, try somewhere open, then tap retry.';
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.text, this.selectable = false});
+  const _InfoRow({
+    required this.icon,
+    required this.text,
+    this.selectable = false,
+  });
 
   final IconData icon;
   final String text;
@@ -306,40 +437,35 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-        child: Row(
-          children: [
-            Icon(icon, size: 20),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: selectable ? SelectableText(text) : Text(text)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+    child: Row(
+      children: [
+        Icon(icon, size: 20),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: selectable ? SelectableText(text) : Text(text)),
+      ],
+    ),
+  );
 }
 
 /// بديل الموقع: شرح + زرار إعادة المحاولة/فتح الإعدادات. البحث اليدوي فوق شغال دايماً.
-class _PermissionCard extends StatelessWidget {
-  const _PermissionCard({required this.state});
+class _LocationCard extends StatelessWidget {
+  const _LocationCard({
+    required this.icon,
+    required this.message,
+    required this.actionLabel,
+    required this.onPressed,
+    this.busy = false,
+  });
 
-  final MapState state;
+  final IconData icon;
+  final String message;
+  final String actionLabel;
+  final Future<void> Function() onPressed;
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final cubit = context.read<MapCubit>();
-    final (message, actionLabel, action) = switch (state.access) {
-      LocationAccess.deniedForever => (
-          l10n.locationDeniedForever,
-          l10n.openSettings,
-          cubit.openAppSettings
-        ),
-      LocationAccess.serviceDisabled => (
-          l10n.locationServiceOff,
-          l10n.openSettings,
-          cubit.openLocationSettings
-        ),
-      _ => (l10n.locationDenied, l10n.allowLocation, cubit.requestLocation),
-    };
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Card(
@@ -349,12 +475,18 @@ class _PermissionCard extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
-              const Icon(Icons.location_off_rounded),
+              Icon(icon),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(message, style: Theme.of(context).textTheme.bodySmall),
+                child: Text(
+                  message,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ),
-              TextButton(onPressed: action, child: Text(actionLabel)),
+              TextButton(
+                onPressed: busy ? null : onPressed,
+                child: Text(actionLabel),
+              ),
             ],
           ),
         ),
