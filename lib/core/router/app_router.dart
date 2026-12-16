@@ -6,6 +6,7 @@ import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/maintenance/presentation/pages/log_maintenance_page.dart';
 import '../../features/maintenance/presentation/pages/plan_form_page.dart';
 import '../../features/maintenance/presentation/pages/plans_page.dart';
+import '../../features/splash/presentation/pages/splash_page.dart';
 import '../../features/vehicles/domain/entities/vehicle_entity.dart';
 import '../../features/vehicles/presentation/pages/garage_page.dart';
 import '../../features/vehicles/presentation/pages/vehicle_details_page.dart';
@@ -16,6 +17,10 @@ abstract final class AppRouter {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final args = settings.arguments;
     final Widget page = switch (settings.name) {
+      // أول ما التطبيق يفتح: شاشة البداية، وبعدها بتروح على authGate.
+      Routes.root => const SplashPage(),
+      Routes.splash => const SplashPage(),
+      Routes.authGate => const AuthGate(),
       Routes.login => const LoginPage(),
       Routes.signup => const SignupPage(),
       Routes.garage => const GaragePage(),
