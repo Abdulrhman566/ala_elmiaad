@@ -33,6 +33,8 @@ class PlansPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final vehicle = context.watch<VehiclesCubit>().state.active;
     final plansState = context.watch<PlansCubit>().state;
 
@@ -63,22 +65,62 @@ class PlansPage extends StatelessWidget {
             ..sort((a, b) => a.category.index.compareTo(b.category.index));
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              96,
+            ),
             children: [
-              Row(children: [
-                Icon(vehicle.type.icon),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(vehicle.displayName,
-                      style: Theme.of(context).textTheme.titleMedium),
+              // العربية اللي بنخطط لها — سطر واحد هادي فوق القايمة.
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: scheme.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                      ),
+                      child: Icon(vehicle.type.icon, size: 20, color: scheme.primary),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        vehicle.displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ]),
-              const SizedBox(height: AppSpacing.md),
+              ),
               Card(
-                margin: EdgeInsets.zero,
                 child: ListTile(
-                  leading: const Icon(Icons.auto_awesome_rounded),
-                  title: Text(l10n.applyTemplates),
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: scheme.primary.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                    ),
+                    child: Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 20,
+                      color: scheme.primary,
+                    ),
+                  ),
+                  title: Text(
+                    l10n.applyTemplates,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   subtitle: Text(l10n.applyTemplatesHint),
                   onTap: () async {
                     final ok = await runResult(
@@ -105,8 +147,24 @@ class PlansPage extends StatelessWidget {
                 Card(
                   margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: ListTile(
-                    leading: CircleAvatar(child: Icon(p.category.icon)),
-                    title: Text(p.category.label(l10n)),
+                    minVerticalPadding: AppSpacing.sm,
+                    leading: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: scheme.primary.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                      ),
+                      child: Icon(p.category.icon, size: 20, color: scheme.primary),
+                    ),
+                    title: Text(
+                      p.category.label(l10n),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     subtitle: Text(_interval(context, p)),
                     onTap: () => Navigator.of(context).pushNamed(
                       Routes.planForm,

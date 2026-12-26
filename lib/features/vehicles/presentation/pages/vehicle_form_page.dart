@@ -118,14 +118,10 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
                 onSelectionChanged: (s) => setState(() => _type = s.first),
               ),
               const SizedBox(height: AppSpacing.md),
-              TextFormField(
+              AppTextField(
                 controller: _brand,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.brand,
-                  filled: true,
-                  border: const OutlineInputBorder(),
-                ),
+                label: l10n.brand,
+                icon: Icons.directions_car_rounded,
                 validator: required,
                 onChanged: (_) => setState(() {}),
               ),
@@ -133,14 +129,10 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
                 items: brands.keys.toList(),
                 onPick: (v) => setState(() => _brand.text = v),
               ),
-              TextFormField(
+              AppTextField(
                 controller: _model,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.model,
-                  filled: true,
-                  border: const OutlineInputBorder(),
-                ),
+                label: l10n.model,
+                icon: Icons.text_fields_rounded,
                 validator: required,
               ),
               _Suggestions(items: models, onPick: (v) => setState(() => _model.text = v)),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/state_views.dart';
 import '../../../vehicles/presentation/pages/home_shell_page.dart';
 import '../bloc/auth_bloc.dart';
 import 'login_page.dart';
@@ -19,9 +20,7 @@ class AuthGate extends StatelessWidget {
           current is AuthUnauthenticated,
       builder: (context, state) => switch (state) {
         AuthAuthenticated() => const HomeShellPage(),
-        AuthInitial() => const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          ),
+        AuthInitial() => const Scaffold(body: LoadingView()),
         _ => const LoginPage(),
       },
     );

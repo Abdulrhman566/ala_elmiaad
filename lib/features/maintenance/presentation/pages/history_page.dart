@@ -36,6 +36,7 @@ class HistoryPage extends StatelessWidget {
     final l10n = context.l10n;
     final fmt = context.fmt;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final maintenance = context.watch<MaintenanceCubit>().state;
     final vehicles = context.watch<VehiclesCubit>().state;
 
@@ -67,7 +68,12 @@ class HistoryPage extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 96),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        96,
+      ),
       children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -113,23 +119,65 @@ class HistoryPage extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Card(
-          margin: EdgeInsets.zero,
-          color: theme.colorScheme.primaryContainer,
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                  ),
+                  child: Icon(
+                    Icons.payments_rounded,
+                    color: scheme.primary,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.totalCost, style: theme.textTheme.bodySmall),
-                      Text(fmt.money(MaintenanceStats.total(filtered)),
-                          style: theme.textTheme.headlineSmall),
+                      Text(
+                        l10n.totalCost,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          fmt.money(MaintenanceStats.total(filtered)),
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                Text(l10n.recordsCount(filtered.length)),
+                const SizedBox(width: AppSpacing.sm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    l10n.recordsCount(filtered.length),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -147,14 +195,24 @@ class HistoryPage extends StatelessWidget {
           ),
         for (final total in months) ...[
           Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
+            padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xs),
             child: Row(
               children: [
                 Expanded(
-                  child: Text(fmt.monthYear(total.month),
-                      style: theme.textTheme.titleSmall),
+                  child: Text(
+                    fmt.monthYear(total.month),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-                Text(fmt.money(total.total), style: theme.textTheme.titleSmall),
+                Text(
+                  fmt.money(total.total),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: scheme.primary,
+                  ),
+                ),
               ],
             ),
           ),
@@ -175,20 +233,49 @@ class _EntryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final fmt = context.fmt;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: ListTile(
-        leading: CircleAvatar(child: Icon(entry.category.icon)),
-        title: Text(entry.category.label(l10n)),
+        minVerticalPadding: AppSpacing.sm,
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: scheme.primary.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+          ),
+          child: Icon(entry.category.icon, size: 20, color: scheme.primary),
+        ),
+        title: Text(
+          entry.category.label(l10n),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         subtitle: Text(
           '${fmt.date(entry.date)} · ${fmt.km(entry.odometerKm)}'
           '${entry.notes == null ? '' : '\n${entry.notes}'}',
+          maxLines: entry.notes == null ? 1 : 3,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: scheme.onSurfaceVariant,
+          ),
         ),
         isThreeLine: entry.notes != null,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(fmt.money(entry.cost), style: Theme.of(context).textTheme.titleSmall),
+            Text(
+              fmt.money(entry.cost),
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             PopupMenuButton<String>(
               onSelected: (value) async {
                 if (value == 'edit') {

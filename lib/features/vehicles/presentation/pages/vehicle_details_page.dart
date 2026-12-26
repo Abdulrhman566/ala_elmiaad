@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/router/routes.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/l10n_extension.dart';
@@ -40,6 +41,7 @@ class VehicleDetailsPage extends StatelessWidget {
     final plans = context.watch<PlansCubit>().forVehicle(vehicleId);
     final reminders = context.watch<RemindersCubit>().state;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -48,8 +50,9 @@ class VehicleDetailsPage extends StatelessWidget {
           IconButton(
             tooltip: l10n.edit,
             icon: const Icon(Icons.edit_rounded),
-            onPressed: () => Navigator.of(context)
-                .pushNamed(Routes.vehicleForm, arguments: vehicle),
+            onPressed: () =>
+                Navigator.of(context)
+                    .pushNamed(Routes.vehicleForm, arguments: vehicle),
           ),
           IconButton(
             tooltip: l10n.delete,
@@ -63,82 +66,173 @@ class VehicleDetailsPage extends StatelessWidget {
                 confirmLabel: l10n.delete,
               );
               if (!ok || !context.mounted) return;
-              final deleted = await runResult(context, () => cubit.delete(vehicle));
+              final deleted = await runResult(
+                context,
+                () => cubit.delete(vehicle),
+              );
               if (context.mounted && deleted) Navigator.of(context).pop();
             },
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.lg,
+        ),
         children: [
+          // كارت العربية: أيقونة في مربع ملوّن + الاسم + العداد في سطر واضح.
           Card(
-            margin: EdgeInsets.zero,
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(children: [
-                    Icon(vehicle.type.icon, size: 40),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(vehicle.displayName, style: theme.textTheme.titleLarge),
-                          Text('${vehicle.typeLabel(context)} · ${vehicle.year}'),
-                          if (vehicle.plate != null) Text(vehicle.plate!),
-                        ],
+                  Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: scheme.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusSm,
+                          ),
+                        ),
+                        child: Icon(vehicle.type.icon, color: scheme.primary),
                       ),
-                    ),
-                  ]),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              vehicle.displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${vehicle.typeLabel(context)} · ${vehicle.year}'
+                              '${vehicle.plate == null ? '' : ' · ${vehicle.plate}'}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                   const Divider(height: AppSpacing.lg),
-                  Text(l10n.currentOdometer, style: theme.textTheme.bodySmall),
-                  Text(fmt.km(vehicle.odometerKm), style: theme.textTheme.headlineSmall),
-                  const SizedBox(height: AppSpacing.sm),
-                  OutlinedButton.icon(
-                    onPressed: () => showOdometerDialog(context, vehicle),
-                    icon: const Icon(Icons.speed_rounded),
-                    label: Text(l10n.updateOdometer),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.currentOdometer,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                fmt.km(vehicle.odometerKm),
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      FilledButton.tonalIcon(
+                        onPressed: () => showOdometerDialog(context, vehicle),
+                        icon: const Icon(Icons.speed_rounded, size: 18),
+                        label: Text(l10n.updateOdometer),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 44),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Row(children: [
-            _Stat(label: l10n.statRecords, value: fmt.number(entries.length)),
-            _Stat(label: l10n.statPlans, value: fmt.number(plans.length)),
-            _Stat(
-              label: l10n.statTotalCost,
-              value: fmt.money(MaintenanceStats.total(entries)),
-            ),
-          ]),
-          const SizedBox(height: AppSpacing.md),
-          Text(l10n.statusSummary, style: theme.textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm),
-          Row(children: [
-            _Stat(
-              label: l10n.statusLate,
-              value: fmt.number(reminders.count(vehicleId, ReminderStatus.late)),
+          _StatRow(
+            items: [
+              (
+                label: l10n.statRecords,
+                value: fmt.number(entries.length),
+                color: null,
+              ),
+              (
+                label: l10n.statPlans,
+                value: fmt.number(plans.length),
+                color: null,
+              ),
+              (
+                label: l10n.statTotalCost,
+                value: fmt.money(MaintenanceStats.total(entries)),
+                color: null,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            l10n.statusSummary,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
-            _Stat(
-              label: l10n.statusSoon,
-              value: fmt.number(reminders.count(vehicleId, ReminderStatus.soon)),
-            ),
-            _Stat(
-              label: l10n.statusOk,
-              value: fmt.number(reminders.count(vehicleId, ReminderStatus.ok)),
-            ),
-          ]),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _StatRow(
+            items: [
+              (
+                label: l10n.statusLate,
+                value: fmt.number(
+                  reminders.count(vehicleId, ReminderStatus.late),
+                ),
+                color: AppColors.statusLate,
+              ),
+              (
+                label: l10n.statusSoon,
+                value: fmt.number(
+                  reminders.count(vehicleId, ReminderStatus.soon),
+                ),
+                color: AppColors.statusSoon,
+              ),
+              (
+                label: l10n.statusOk,
+                value: fmt.number(
+                  reminders.count(vehicleId, ReminderStatus.ok),
+                ),
+                color: AppColors.statusOk,
+              ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.lg),
           FilledButton.icon(
             onPressed: () {
               context.read<VehiclesCubit>().select(vehicleId);
               Navigator.of(context).pushNamed(Routes.logMaintenance);
             },
-            icon: const Icon(Icons.build_rounded),
+            icon: const Icon(Icons.build_rounded, size: 20),
             label: Text(l10n.logMaintenance),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -147,7 +241,7 @@ class VehicleDetailsPage extends StatelessWidget {
               context.read<VehiclesCubit>().select(vehicleId);
               Navigator.of(context).pushNamed(Routes.plans);
             },
-            icon: const Icon(Icons.event_repeat_rounded),
+            icon: const Icon(Icons.event_repeat_rounded, size: 20),
             label: Text(l10n.maintenancePlans),
           ),
         ],
@@ -156,27 +250,52 @@ class VehicleDetailsPage extends StatelessWidget {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
+/// صف أرقام في كارت واحد بدل كروت صغيرة متكررة.
+class _StatRow extends StatelessWidget {
+  const _StatRow({required this.items});
 
-  final String label;
-  final String value;
+  final List<({String label, String value, Color? color})> items;
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            children: [
-              Text(value, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: AppSpacing.xs),
-              Text(label,
-                  style: Theme.of(context).textTheme.bodySmall,
-                  textAlign: TextAlign.center),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0)
+                const SizedBox(height: 34, child: VerticalDivider(width: 1)),
+              Expanded(
+                child: Column(
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        items[i].value,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: items[i].color,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      items[i].label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );

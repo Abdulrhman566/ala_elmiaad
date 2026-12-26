@@ -32,6 +32,8 @@ class _RemindersPageState extends State<RemindersPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final vehicles = context.watch<VehiclesCubit>().state;
     final reminders = context.watch<RemindersCubit>().state;
     final vehicle = vehicles.active;
@@ -53,19 +55,60 @@ class _RemindersPageState extends State<RemindersPage> {
         all.where((v) => _filter == null || v.status == _filter).toList();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 96),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        96,
+      ),
       children: [
         Card(
-          margin: EdgeInsets.zero,
-          child: ListTile(
-            leading: Icon(vehicle.type.icon),
-            title: Text(vehicle.displayName),
-            subtitle: Text(l10n.odometerNow(context.fmt.km(vehicle.odometerKm))),
-            trailing: FilledButton.tonalIcon(
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-              onPressed: () => showOdometerDialog(context, vehicle),
-              icon: const Icon(Icons.speed_rounded),
-              label: Text(l10n.update),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                  ),
+                  child: Icon(vehicle.type.icon, size: 20, color: scheme.primary),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        vehicle.displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.odometerNow(context.fmt.km(vehicle.odometerKm)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                FilledButton.tonalIcon(
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
+                  onPressed: () => showOdometerDialog(context, vehicle),
+                  icon: const Icon(Icons.speed_rounded, size: 18),
+                  label: Text(l10n.update),
+                ),
+              ],
             ),
           ),
         ),
@@ -118,7 +161,10 @@ class _ReminderTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final enabled = view.reminder.enabled;
+
     return Opacity(
       opacity: enabled ? 1 : 0.55,
       child: Card(
@@ -131,25 +177,41 @@ class _ReminderTile extends StatelessWidget {
               Row(
                 children: [
                   CircleAvatar(
-                    backgroundColor: view.status.color.withValues(alpha: 0.18),
+                    radius: 20,
+                    backgroundColor: view.status.color.withValues(alpha: 0.16),
                     foregroundColor: view.status.color,
-                    child: Icon(view.plan.category.icon),
+                    child: Icon(view.plan.category.icon, size: 20),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(view.plan.category.label(l10n),
-                            style: Theme.of(context).textTheme.titleSmall),
-                        Text(remainingText(context, view),
-                            style: Theme.of(context).textTheme.bodySmall),
+                        Text(
+                          view.plan.category.label(l10n),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          remainingText(context, view),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
                       ],
                     ),
                   ),
+                  const SizedBox(width: AppSpacing.sm),
                   if (enabled) StatusChip(status: view.status),
                 ],
               ),
+              const Divider(height: AppSpacing.lg),
               Row(
                 children: [
                   Switch(
@@ -159,7 +221,13 @@ class _ReminderTile extends StatelessWidget {
                       await runResult(context, () => cubit.setEnabled(view, value));
                     },
                   ),
-                  Text(l10n.reminderOn),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    l10n.reminderOn,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
                   const Spacer(),
                   TextButton.icon(
                     onPressed: () => Navigator.of(context).pushNamed(
@@ -169,7 +237,7 @@ class _ReminderTile extends StatelessWidget {
                         category: view.plan.category,
                       ),
                     ),
-                    icon: const Icon(Icons.done_all_rounded),
+                    icon: const Icon(Icons.done_all_rounded, size: 18),
                     label: Text(l10n.markDone),
                   ),
                 ],

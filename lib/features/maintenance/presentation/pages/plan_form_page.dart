@@ -179,9 +179,7 @@ class _PlanFormPageState extends State<PlanFormPage> {
                 child: InputDecorator(
                   decoration: InputDecoration(
                     labelText: l10n.date,
-                    filled: true,
-                    prefixIcon: const Icon(Icons.event_rounded),
-                    border: const OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.event_rounded, size: 20),
                   ),
                   child: Text(context.fmt.date(_lastDate)),
                 ),

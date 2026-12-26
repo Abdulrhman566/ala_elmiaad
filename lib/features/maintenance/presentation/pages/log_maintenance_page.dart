@@ -140,11 +140,7 @@ class _LogMaintenancePageState extends State<LogMaintenancePage> {
                     if (vehicles.length > 1) ...[
                       DropdownButtonFormField<String>(
                         initialValue: _vehicleId,
-                        decoration: InputDecoration(
-                          labelText: l10n.vehicle,
-                          filled: true,
-                          border: const OutlineInputBorder(),
-                        ),
+                        decoration: InputDecoration(labelText: l10n.vehicle),
                         items: [
                           for (final v in vehicles)
                             DropdownMenuItem(value: v.id, child: Text(v.displayName)),
@@ -170,9 +166,7 @@ class _LogMaintenancePageState extends State<LogMaintenancePage> {
                       child: InputDecorator(
                         decoration: InputDecoration(
                           labelText: l10n.date,
-                          filled: true,
-                          prefixIcon: const Icon(Icons.event_rounded),
-                          border: const OutlineInputBorder(),
+                          prefixIcon: const Icon(Icons.event_rounded, size: 20),
                         ),
                         child: Text(context.fmt.date(_date)),
                       ),

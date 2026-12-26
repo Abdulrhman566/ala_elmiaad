@@ -8,7 +8,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../domain/entities/service_center_entity.dart';
 import '../../domain/repositories/service_center_repository.dart';
 import '../models/service_center_model.dart';
-import 'demo_service_centers.dart';
+import 'egypt_service_centers.dart';
 
 @LazySingleton(as: ServiceCenterRepository)
 class ServiceCenterRepositoryImpl implements ServiceCenterRepository {
@@ -16,19 +16,37 @@ class ServiceCenterRepositoryImpl implements ServiceCenterRepository {
 
   final FirebaseFirestore _firestore;
 
+  /// رقم نسخة البيانات المزروعة. لو غيّرت القايمة، زوّد الرقم ده عشان
+  /// التطبيق يستبدل النسخة القديمة اللي على جهاز المستخدم.
+  static const int _seedVersion = 2;
+  static const String _seedKey = 'service_centers_seed_version';
+
   Box<ServiceCenterModel> get _box =>
       Hive.box<ServiceCenterModel>(HiveBoxes.serviceCenters);
 
-  Future<void> _seedIfEmpty() async {
-    if (_box.isNotEmpty) return;
-    for (final c in demoServiceCenters) {
-      await _box.put(c.id, c);
+  Box<dynamic> get _settings => Hive.box<dynamic>(HiveBoxes.settings);
+
+  /// بتحط قايمة المحافظات مرة واحدة لكل نسخة، وبتشيل أي مراكز مزروعة قديمة
+  /// (زي المراكز التجريبية القديمة demo_1..8) عشان ما تتكررش.
+  Future<void> _seedIfNeeded() async {
+    if (_settings.get(_seedKey) == _seedVersion) return;
+    for (final key in _box.keys.toList()) {
+      final id = key.toString();
+      if (id.startsWith('demo_') ||
+          id.startsWith('eg_') ||
+          id.startsWith('sample_')) {
+        await _box.delete(key);
+      }
     }
+    for (final center in egyptServiceCenters) {
+      await _box.put(center.id, center);
+    }
+    await _settings.put(_seedKey, _seedVersion);
   }
 
   @override
   Stream<List<ServiceCenterEntity>> watch() async* {
-    await _seedIfEmpty();
+    await _seedIfNeeded();
     yield _box.values.toList();
     await for (final _ in _box.watch()) {
       yield _box.values.toList();
@@ -43,7 +61,7 @@ class ServiceCenterRepositoryImpl implements ServiceCenterRepository {
           .get()
           .timeout(AppConstants.firestoreTimeout);
       if (snapshot.metadata.isFromCache) return false;
-      if (snapshot.docs.isEmpty) return true; // نسيب المراكز التجريبية
+      if (snapshot.docs.isEmpty) return true; // نسيب قايمة المحافظات المزروعة
       final ids = <String>{};
       for (final doc in snapshot.docs) {
         ids.add(doc.id);

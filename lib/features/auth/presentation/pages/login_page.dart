@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/error/error_localizer.dart';
 import '../../../../core/locale/locale_cubit.dart';
@@ -47,6 +47,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
 
     return BlocListener<AuthBloc, AuthState>(
       listenWhen: (previous, current) => current is AuthError,
@@ -64,7 +65,12 @@ class _LoginPageState extends State<LoginPage> {
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 440),
                 child: Form(
@@ -76,39 +82,56 @@ class _LoginPageState extends State<LoginPage> {
                         title: l10n.loginTitle,
                         subtitle: l10n.loginSubtitle,
                       ),
-                      const SizedBox(height: AppSpacing.xl),
-                      AppTextField(
-                        controller: _emailController,
-                        label: l10n.email,
-                        icon: Icons.mail_rounded,
-                        keyboardType: TextInputType.emailAddress,
-                        autofillHints: const [AutofillHints.email],
-                        validator: Validators.email(l10n),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      AppTextField(
-                        controller: _passwordController,
-                        label: l10n.password,
-                        icon: Icons.lock_rounded,
-                        isPassword: true,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [AutofillHints.password],
-                        validator: Validators.required(l10n),
-                        onSubmitted: _submit,
-                      ),
                       const SizedBox(height: AppSpacing.lg),
-                      BlocBuilder<AuthBloc, AuthState>(
-                        builder: (context, state) => PrimaryButton(
-                          label: l10n.login,
-                          isLoading: state is AuthLoading,
-                          onPressed: _submit,
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.lg),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              AppTextField(
+                                controller: _emailController,
+                                label: l10n.email,
+                                icon: Icons.mail_rounded,
+                                keyboardType: TextInputType.emailAddress,
+                                autofillHints: const [AutofillHints.email],
+                                validator: Validators.email(l10n),
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              AppTextField(
+                                controller: _passwordController,
+                                label: l10n.password,
+                                icon: Icons.lock_rounded,
+                                isPassword: true,
+                                textInputAction: TextInputAction.done,
+                                autofillHints: const [AutofillHints.password],
+                                validator: Validators.required(l10n),
+                                onSubmitted: _submit,
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              BlocBuilder<AuthBloc, AuthState>(
+                                builder: (context, state) => PrimaryButton(
+                                  label: l10n.login,
+                                  isLoading: state is AuthLoading,
+                                  onPressed: _submit,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.md),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Flexible(child: Text(l10n.noAccount)),
+                          Flexible(
+                            child: Text(
+                              l10n.noAccount,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
                           TextButton(
                             onPressed: () =>
                                 Navigator.of(context).pushNamed(Routes.signup),

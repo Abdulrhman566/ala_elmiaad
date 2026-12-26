@@ -11,6 +11,27 @@ class LoadingView extends StatelessWidget {
       const Center(child: CircularProgressIndicator());
 }
 
+/// أيقونة كبيرة جوه دايرة بلون البراند — بتستخدم في الشاشات الفاضية والخطأ.
+class _IconBadge extends StatelessWidget {
+  const _IconBadge({required this.icon, required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 96,
+      height: 96,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, size: 44, color: color),
+    );
+  }
+}
+
 class EmptyView extends StatelessWidget {
   const EmptyView({
     super.key,
@@ -36,14 +57,24 @@ class EmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 72, color: theme.colorScheme.primary),
-            const SizedBox(height: AppSpacing.md),
-            Text(title,
-                style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+            _IconBadge(icon: icon, color: theme.colorScheme.primary),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              title,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+              textAlign: TextAlign.center,
+            ),
             if (message != null) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text(message!,
-                  style: theme.textTheme.bodyMedium, textAlign: TextAlign.center),
+              Text(
+                message!,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
             ],
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.lg),
@@ -72,7 +103,7 @@ class ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return EmptyView(
-      icon: Icons.error_outline_rounded,
+      icon: Icons.wifi_off_rounded,
       title: message ?? l10n.errUnknown,
       actionLabel: onRetry == null ? null : l10n.retry,
       onAction: onRetry,

@@ -13,6 +13,8 @@ class ServiceCenterModel extends ServiceCenterEntity {
     super.phone,
     super.supportsCars,
     super.supportsMotorcycles,
+    super.governorateCode,
+    super.isSample,
     this.synced = true,
   });
 
@@ -29,6 +31,8 @@ class ServiceCenterModel extends ServiceCenterEntity {
         phone: map['phone'] as String?,
         supportsCars: map['supportsCars'] as bool? ?? true,
         supportsMotorcycles: map['supportsMotorcycles'] as bool? ?? false,
+        governorateCode: map['governorateCode'] as String?,
+        isSample: map['isSample'] as bool? ?? false,
         synced: map['synced'] as bool? ?? true,
       );
 
@@ -41,6 +45,8 @@ class ServiceCenterModel extends ServiceCenterEntity {
         'phone': phone,
         'supportsCars': supportsCars,
         'supportsMotorcycles': supportsMotorcycles,
+        'governorateCode': governorateCode,
+        'isSample': isSample,
         'synced': synced,
       };
 

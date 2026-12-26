@@ -10,6 +10,8 @@ class ServiceCenterEntity extends Equatable {
     this.phone,
     this.supportsCars = true,
     this.supportsMotorcycles = false,
+    this.governorateCode,
+    this.isSample = false,
   });
 
   final String id;
@@ -21,6 +23,12 @@ class ServiceCenterEntity extends Equatable {
   final bool supportsCars;
   final bool supportsMotorcycles;
 
+  /// كود المحافظة (ISO 3166-2) زي EG-C، EG-GZ، EG-ALX…
+  final String? governorateCode;
+
+  /// true معناها صف تجريبي (مفيش بيانات حقيقية للمحافظة دي).
+  final bool isSample;
+
   @override
   List<Object?> get props => [
         id,
@@ -31,5 +39,7 @@ class ServiceCenterEntity extends Equatable {
         phone,
         supportsCars,
         supportsMotorcycles,
+        governorateCode,
+        isSample,
       ];
 }

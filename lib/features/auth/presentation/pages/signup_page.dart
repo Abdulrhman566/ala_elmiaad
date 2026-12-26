@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/error/error_localizer.dart';
 import '../../../../core/locale/locale_cubit.dart';
@@ -51,6 +51,7 @@ class _SignupPageState extends State<SignupPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
 
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
@@ -68,7 +69,12 @@ class _SignupPageState extends State<SignupPage> {
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 440),
                 child: Form(
@@ -80,59 +86,76 @@ class _SignupPageState extends State<SignupPage> {
                         title: l10n.signupTitle,
                         subtitle: l10n.signupSubtitle,
                       ),
-                      const SizedBox(height: AppSpacing.xl),
-                      AppTextField(
-                        controller: _nameController,
-                        label: l10n.fullName,
-                        icon: Icons.person_rounded,
-                        keyboardType: TextInputType.name,
-                        autofillHints: const [AutofillHints.name],
-                        validator: Validators.required(l10n),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      AppTextField(
-                        controller: _emailController,
-                        label: l10n.email,
-                        icon: Icons.mail_rounded,
-                        keyboardType: TextInputType.emailAddress,
-                        autofillHints: const [AutofillHints.email],
-                        validator: Validators.email(l10n),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      AppTextField(
-                        controller: _passwordController,
-                        label: l10n.password,
-                        icon: Icons.lock_rounded,
-                        isPassword: true,
-                        autofillHints: const [AutofillHints.newPassword],
-                        validator: Validators.password(l10n),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      AppTextField(
-                        controller: _confirmController,
-                        label: l10n.confirmPassword,
-                        icon: Icons.lock_outline_rounded,
-                        isPassword: true,
-                        textInputAction: TextInputAction.done,
-                        validator: Validators.confirmPassword(
-                          l10n,
-                          () => _passwordController.text,
-                        ),
-                        onSubmitted: _submit,
-                      ),
                       const SizedBox(height: AppSpacing.lg),
-                      BlocBuilder<AuthBloc, AuthState>(
-                        builder: (context, state) => PrimaryButton(
-                          label: l10n.signup,
-                          isLoading: state is AuthLoading,
-                          onPressed: _submit,
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.lg),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              AppTextField(
+                                controller: _nameController,
+                                label: l10n.fullName,
+                                icon: Icons.person_rounded,
+                                keyboardType: TextInputType.name,
+                                autofillHints: const [AutofillHints.name],
+                                validator: Validators.required(l10n),
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              AppTextField(
+                                controller: _emailController,
+                                label: l10n.email,
+                                icon: Icons.mail_rounded,
+                                keyboardType: TextInputType.emailAddress,
+                                autofillHints: const [AutofillHints.email],
+                                validator: Validators.email(l10n),
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              AppTextField(
+                                controller: _passwordController,
+                                label: l10n.password,
+                                icon: Icons.lock_rounded,
+                                isPassword: true,
+                                autofillHints: const [AutofillHints.newPassword],
+                                validator: Validators.password(l10n),
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              AppTextField(
+                                controller: _confirmController,
+                                label: l10n.confirmPassword,
+                                icon: Icons.lock_outline_rounded,
+                                isPassword: true,
+                                textInputAction: TextInputAction.done,
+                                validator: Validators.confirmPassword(
+                                  l10n,
+                                  () => _passwordController.text,
+                                ),
+                                onSubmitted: _submit,
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              BlocBuilder<AuthBloc, AuthState>(
+                                builder: (context, state) => PrimaryButton(
+                                  label: l10n.signup,
+                                  isLoading: state is AuthLoading,
+                                  onPressed: _submit,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.md),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Flexible(child: Text(l10n.haveAccount)),
+                          Flexible(
+                            child: Text(
+                              l10n.haveAccount,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
                           TextButton(
                             onPressed: () => Navigator.of(context).pop(),
                             child: Text(l10n.login),

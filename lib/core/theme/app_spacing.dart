@@ -9,5 +9,9 @@ abstract final class AppSpacing {
 
   /// أقل حجم للمس.
   static const double minTouch = 48;
-  static const double radius = 12;
+
+  /// أنصاف الأقطار: صغير للأزرار الداخلية، وسط للكروت، كبير للشيتات.
+  static const double radiusSm = 10;
+  static const double radius = 16;
+  static const double radiusLg = 24;
 }

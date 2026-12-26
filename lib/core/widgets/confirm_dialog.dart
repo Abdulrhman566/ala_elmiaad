@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_spacing.dart';
 import '../utils/l10n_extension.dart';
 
 Future<bool> confirmDialog(
@@ -19,8 +20,15 @@ Future<bool> confirmDialog(
           onPressed: () => Navigator.of(ctx).pop(false),
           child: Text(l10n.cancel),
         ),
-        TextButton(
-          style: TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(ctx).colorScheme.error,
+            foregroundColor: Theme.of(ctx).colorScheme.onError,
+            minimumSize: const Size(96, 44),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+            ),
+          ),
           onPressed: () => Navigator.of(ctx).pop(true),
           child: Text(confirmLabel),
         ),
