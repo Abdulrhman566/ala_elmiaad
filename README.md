@@ -1,12 +1,11 @@
 <div align="center">
 
 <img src="assets/icon/app_icon.png" alt="Ala Elmiaad icon" width="110" />
-<img src="docs/screenshots/cover.jpeg" alt="Ala Elmiaad " width="110" />
-
 
 # على الميعاد · Ala Elmiaad
 
 **Track your car & motorcycle maintenance and get reminded before it's due.**
+
 تطبيق Flutter لمتابعة صيانة العربيات والموتوسيكلات، وتذكير قبل المعاد.
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.47%2B-02569B?logo=flutter&logoColor=white)
@@ -16,6 +15,13 @@
 ![Architecture](https://img.shields.io/badge/Architecture-Clean%20%2B%20Offline--first-455A64)
 ![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20Web-3DDC84?logo=android&logoColor=white)
 ![i18n](https://img.shields.io/badge/Languages-العربية%20%7C%20English-0D4F3C)
+
+<img src="docs/screenshots/cover.jpeg" alt="Ala Elmiaad cover" width="100%" />
+
+[المميزات / Features](#المميزات--features) ·
+[لقطات الشاشة / Screenshots](#لقطات-الشاشة--screenshots) ·
+[المعمارية / Architecture](#المعمارية--architecture) ·
+[البدء السريع / Getting Started](#البدء-السريع--getting-started)
 
 </div>
 
@@ -40,70 +46,70 @@
 
 ## نظرة عامة / Overview
 
-**على الميعاد** بيحل مشكلة بسيطة: صيانة العربية بتتنسي. بتسجّل مركباتك، وتحدد خطة لكل نوع صيانة (كل كام كيلومتر و/أو كل كام شهر)، والتطبيق يحسب المعاد الجاي ويبعتلك إشعار قبل ما تتأخر.
+**على الميعاد** بيحل مشكلة بسيطة: **صيانة العربية بتتنسي.** بتسجّل مركباتك، وتحدد خطة لكل نوع صيانة (كل كام كيلومتر و/أو كل كام شهر)، والتطبيق يحسب المعاد الجاي ويبعتلك إشعار قبل ما تتأخر.
 
 **Ala Elmiaad** ("On Time") is an offline-first Flutter app. You add vehicles, define maintenance plans by kilometers and/or months, and the app computes what's due and notifies you ahead of time.
 
-مشروع تخرج كورس Flutter، الطالب **عبدالرحمن أيمن**.
+> مشروع تخرج كورس Flutter، الطالب **عبدالرحمن أيمن**.
 
 ### أبرز النقاط / Highlights
 
-| | |
+| الميزة / Highlight | التفاصيل / Details |
 |---|---|
-| **Offline-first** | كل حاجة بتتحفظ محليًا الأول (Hive) وبتتزامن مع Firestore لما النت يرجع |
-| **Clean Architecture** | `presentation` / `domain` / `data` لكل feature، والـ domain من غير Flutter ولا Firebase |
-| **تذكير ذكي** | بالكيلومترات أو بالشهور، وأي واحد فيهم يكفي |
-| **مجاني بالكامل** | خريطة OpenStreetMap من غير API key ولا فيزا |
-| **ثنائي اللغة** | عربي RTL وإنجليزي LTR، والاختيار بيتحفظ في الحساب |
+| 📴 **Offline-first** | كل حاجة بتتحفظ محليًا الأول (Hive) وبتتزامن مع Firestore لما النت يرجع |
+| 🧱 **Clean Architecture** | `presentation` / `domain` / `data` لكل feature، والـ domain من غير Flutter ولا Firebase |
+| 🔔 **تذكير ذكي** | بالكيلومترات أو بالشهور، وأي واحد فيهم يكفي |
+| 🗺️ **مجاني بالكامل** | خريطة OpenStreetMap من غير API key ولا فيزا |
+| 🌍 **ثنائي اللغة** | عربي RTL وإنجليزي LTR، والاختيار بيتحفظ في الحساب |
 
 ---
 
 ## لقطات الشاشة / Screenshots
 
+<div align="center">
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/الشاشة الرئيسية.jpeg" width="220" alt="Dashboard"/><br/><sub>الرئيسية</sub></td>
+    <td align="center"><img src="docs/screenshots/الشاشة%20الرئيسية.jpeg" width="220" alt="Dashboard"/><br/><sub>الرئيسية · Dashboard</sub></td>
+    <td align="center"><img src="docs/screenshots/جراج.jpeg" width="220" alt="Garage"/><br/><sub>الجراج · Garage</sub></td>
+    <td align="center"><img src="docs/screenshots/سجل%20صيانة.jpeg" width="220" alt="Maintenance history"/><br/><sub>سجل الصيانة · History</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/جراج.jpeg" width="220" alt="Garage"/><br/><sub>الجراج</sub></td>
-    <td align="center"><img src="docs/screenshots/سجل صيانة.jpeg" width="220" alt="Maintenance plans"/><br/><sub>خطط الصيانة</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/reminders.jpeg" width="220" alt="Reminders"/><br/><sub>التذكيرات</sub></td>
-    <td align="center"><img src="docs/screenshots/مراكز الصيانة.jpeg" width="220" alt="Map"/><br/><sub>مراكز الصيانة</sub></td>
+    <td align="center"><img src="docs/screenshots/reminders.jpeg" width="220" alt="Reminders"/><br/><sub>التذكيرات · Reminders</sub></td>
+    <td align="center"><img src="docs/screenshots/مراكز%20الصيانة.jpeg" width="220" alt="Service centers map"/><br/><sub>مراكز الصيانة · Map</sub></td>
   </tr>
 </table>
+</div>
 
 ---
 
 ## المميزات / Features
 
 <details open>
-<summary><b>الحساب / Account</b></summary>
+<summary><b>👤 الحساب / Account</b></summary>
 
 - تسجيل حساب بالإيميل وكلمة السر، ودخول وخروج (Firebase Auth).
 - الجلسة محفوظة، فبتدخل على طول لما تفتح التطبيق تاني.
 - اللغة المختارة بتتخزن في بروفايل المستخدم وبترجع معاك على أي جهاز.
 </details>
 
-<details open>
-<summary><b>المركبات / Vehicles</b></summary>
+<details>
+<summary><b>🚗 المركبات / Vehicles</b></summary>
 
 - الجراج: عربية أو موتوسيكل (النوع، الماركة، الموديل، سنة الصنع، العداد، رقم اللوحة اختياري).
 - أكتر من مركبة، ومركبة **نشطة** واحدة؛ كل التابات بتشتغل عليها، والتبديل من الرئيسية.
 - تحديث العداد في أي وقت، والتذكيرات بتتحسب من جديد فورًا.
 </details>
 
-<details open>
-<summary><b>خطط الصيانة / Maintenance plans</b></summary>
+<details>
+<summary><b>🛠️ خطط الصيانة / Maintenance plans</b></summary>
 
 - خطة لكل نوع: زيت، فلتر زيت، فلتر هوا، فرامل، كاوتش، بطارية، سلسلة (للموتوسيكل)، وأخرى.
 - التكرار بالكيلومترات و/أو بالشهور، وأي واحد فيهم يكفي لوحده.
 - قوالب جاهزة لكل نوع مركبة، بتتضاف بضغطة وتتعدّل بعدها.
 </details>
 
-<details open>
-<summary><b>سجل الصيانة / History</b></summary>
+<details>
+<summary><b>📒 سجل الصيانة / History</b></summary>
 
 - تسجيل صيانة بالتاريخ والتكلفة وقراءة العداد وملاحظات، مع التعديل والحذف.
 - تسجيل صيانة بيخلّي خطة النوع ده تبدأ العدّ من جديد.
@@ -111,8 +117,8 @@
 - إجمالي التكلفة للفترة، وإجمالي لكل شهر في قايمة مجمّعة.
 </details>
 
-<details open>
-<summary><b>التذكيرات والإشعارات / Reminders & notifications</b></summary>
+<details>
+<summary><b>🔔 التذكيرات والإشعارات / Reminders & notifications</b></summary>
 
 - تذكير واحد لكل خطة، بيتحسب من آخر صيانة + التكرار.
 - حالة لكل تذكير: **سليم / قريب / متأخر** مع الأيام أو الكيلومترات الباقية.
@@ -121,8 +127,8 @@
 - إشعار فوري لما حالة التذكير تسوء (مهم لتذكير الكيلومترات).
 </details>
 
-<details open>
-<summary><b>الخريطة / Map</b></summary>
+<details>
+<summary><b>🗺️ الخريطة / Map</b></summary>
 
 - مراكز خدمة على **OpenStreetMap** عن طريق `flutter_map`، من غير API key ولا فيزا.
 - موقعك الحالي (نقطة زرقا) وزرار للرجوع له، ومسافة كل مركز عنك، والأقرب أولًا.
@@ -130,8 +136,8 @@
 - لو الموقع مقفول، الخريطة بتفضل شغالة والبحث اليدوي بيكفي.
 </details>
 
-<details open>
-<summary><b>الشكل واللغة / UI & i18n</b></summary>
+<details>
+<summary><b>🎨 الشكل واللغة / UI & i18n</b></summary>
 
 - Material 3، خط Cairo، ووضع نهار/ليل بيتبع الجهاز.
 - عربي RTL وإنجليزي LTR، والتبديل من زرار اللغة، والاختيار بيتحفظ.
@@ -164,11 +170,11 @@
 flowchart LR
     UI["Presentation<br/>Pages + Cubit/Bloc"] --> UC["Domain<br/>Use cases + Entities"]
     UC --> REPO["Repository interfaces"]
-    REPO --> IMPL["Data<br/>Repository impl"]
+    IMPL["Data<br/>Repository impl"] -. implements .-> REPO
     IMPL --> HIVE[("Hive<br/>local")]
     IMPL --> FS[("Firestore<br/>cloud")]
-    SYNC["SyncService"] -. pushes pending .-> FS
-    HIVE -. reads unsynced .-> SYNC
+    SYNC["SyncService"] -- reads unsynced --> HIVE
+    SYNC -- pushes pending --> FS
 ```
 
 ```
@@ -275,7 +281,8 @@ flutter run                 # على الجهاز المتوصل
 flutter run -d chrome       # على الويب (من غير إشعارات)
 ```
 
-### إعدادات أندرويد / Android setup
+<details>
+<summary><b>⚙️ إعدادات أندرويد / Android setup</b></summary>
 
 في `android/app/src/main/AndroidManifest.xml`، **جوه `<manifest>` وقبل `<application>`**:
 
@@ -305,6 +312,8 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 ```
+
+</details>
 
 ---
 
@@ -385,4 +394,10 @@ flutter build apk --release --split-per-abi
 مشروع تخرج كورس Flutter، 2026.
 
 - GitHub: [@Abdulrhman566](https://github.com/Abdulrhman566)
-- Email: abduayman8090@gmail.com
+- Email: [abduayman8090@gmail.com](mailto:abduayman8090@gmail.com)
+
+<div align="center">
+
+⭐ لو المشروع عجبك، ادّيله star · If you like it, give it a star
+
+</div>
