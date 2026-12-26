@@ -1,6 +1,8 @@
 <div align="center">
 
 <img src="assets/icon/app_icon.png" alt="Ala Elmiaad icon" width="110" />
+<img src="docs/screenshots/cover.jpeg" alt="Ala Elmiaad " width="110" />
+
 
 # على الميعاد · Ala Elmiaad
 
@@ -60,19 +62,15 @@
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screeenshots/01-login.jpeg" width="220" alt="Login"/><br/><sub>تسجيل الدخول</sub></td>
-    <td align="center"><img src="docs/screeenshots/انشاء حساب.jpeg" width="220" alt="Sign up"/><br/><sub>إنشاء حساب</sub></td>
-    <td align="center"><img src="docs/screeenshots/الرئيسية.jpeg" width="220" alt="Dashboard"/><br/><sub>الرئيسية</sub></td>
+    <td align="center"><img src="docs/screenshots/الشاشة الرئيسية.jpeg" width="220" alt="Dashboard"/><br/><sub>الرئيسية</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screeenshots/الجراج.jpeg" width="220" alt="Garage"/><br/><sub>الجراج</sub></td>
-    <td align="center"><img src="docs/screeenshots/اضافة مركبة.jpeg" width="220" alt="Add vehicle"/><br/><sub>إضافة مركبة</sub></td>
-    <td align="center"><img src="docs/screeenshots/خطط الصيانة.jpeg" width="220" alt="Maintenance plans"/><br/><sub>خطط الصيانة</sub></td>
+    <td align="center"><img src="docs/screenshots/جراج.jpeg" width="220" alt="Garage"/><br/><sub>الجراج</sub></td>
+    <td align="center"><img src="docs/screenshots/سجل صيانة.jpeg" width="220" alt="Maintenance plans"/><br/><sub>خطط الصيانة</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screeenshots/التذكيرات.jpeg" width="220" alt="Reminders"/><br/><sub>التذكيرات</sub></td>
-    <td align="center"><img src="docs/screeenshots/السجل.jpeg
-    <td align="center"><img src="docs/screeenshots/map.jpeg" width="220" alt="Map"/><br/><sub>الخريطة</sub></td>
+    <td align="center"><img src="docs/screenshots/reminders.jpeg" width="220" alt="Reminders"/><br/><sub>التذكيرات</sub></td>
+    <td align="center"><img src="docs/screenshots/مراكز الصيانة.jpeg" width="220" alt="Map"/><br/><sub>مراكز الصيانة</sub></td>
   </tr>
 </table>
 
